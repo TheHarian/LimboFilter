@@ -46,7 +46,6 @@ dependencies {
     compileOnly("org.apache.logging.log4j:log4j-api:$log4jVersion")
     compileOnly("org.apache.logging.log4j:log4j-core:$log4jVersion")
 
-    implementation("org.bstats:bstats-velocity:$bstatsVersion")
     implementation("net.elytrium:pcap:$pcapVersion")
 
     compileOnly("com.github.spotbugs:spotbugs-annotations:$spotbugsVersion")
@@ -55,7 +54,6 @@ dependencies {
 shadowJar {
     getArchiveClassifier().set("")
 
-    relocate("org.bstats", "net.elytrium.limbofilter.thirdparty.org.bstats")
     relocate("net.elytrium.commons.velocity", "net.elytrium.limboapi.thirdparty.commons.velocity")
     relocate("net.elytrium.commons.kyori", "net.elytrium.limboapi.thirdparty.commons.kyori")
     relocate("net.elytrium.commons.config", "net.elytrium.limboapi.thirdparty.commons.config")
@@ -89,7 +87,7 @@ spotbugsMain {
 sourceSets.main.getJava().srcDir(
         getTasks().register("generateTemplates", Copy) {
             task -> {
-                String version = getVersion().contains("-") ? "${getVersion()} (git-${getCurrentShortRevision()})" : getVersion()
+                String version = getVersion()
                 task.getInputs().properties("version": version)
                 task.from(file("src/main/templates")).into(getLayout().getBuildDirectory().dir("generated/sources/templates"))
                 task.expand("version": version)
@@ -100,9 +98,3 @@ sourceSets.main.getJava().srcDir(
 )
 
 assemble.dependsOn(shadowJar)
-
-String getCurrentShortRevision() {
-    return System.getProperty("os.name").toLowerCase().contains("win")
-        ? ["cmd", "/c", "git rev-parse --short HEAD"].execute().text.trim()
-        : ["bash", "-c", "git rev-parse --short HEAD"].execute().text.trim()
-}
